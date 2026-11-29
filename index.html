@@ -59,8 +59,8 @@ textarea{min-height:0}
 .seg button,.chips button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:11px 12px;color:var(--ink);font-weight:500}
 .seg button{flex:1}
 [aria-pressed="true"]{background:var(--ink)!important;color:var(--on)!important;border-color:var(--ink)!important}
-#g-side [data-v="Long"][aria-pressed="true"],#g-trend [data-v="Haussière"][aria-pressed="true"],#g-out [data-v="g"][aria-pressed="true"]{background:var(--gain)!important;border-color:var(--gain)!important;color:#04170B!important}
-#g-side [data-v="Short"][aria-pressed="true"]{background:#3B82F6!important;border-color:#3B82F6!important;color:#07172E!important}
+#g-side [data-v="Buy"][aria-pressed="true"],#g-trend [data-v="Haussière"][aria-pressed="true"],#g-out [data-v="g"][aria-pressed="true"]{background:var(--gain)!important;border-color:var(--gain)!important;color:#04170B!important}
+#g-side [data-v="Sell"][aria-pressed="true"]{background:var(--loss)!important;border-color:var(--loss)!important;color:#2A0A0A!important}
 #g-trend [data-v="Baissière"][aria-pressed="true"],#g-out [data-v="p"][aria-pressed="true"]{background:var(--loss)!important;border-color:var(--loss)!important;color:#1F0606!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:8px 12px;font-size:14px}
 .pv{background:var(--soft);border-radius:10px;padding:11px 13px;margin:12px 0 2px;font-size:14px;color:var(--mute)}
@@ -275,6 +275,15 @@ main{max-width:760px}
 .ibb.p{left:50%;background:linear-gradient(90deg,#16a34a,#22C55E);transform-origin:left}.ibb.n{right:50%;background:linear-gradient(270deg,#dc2626,#F87171);transform-origin:right}
 .gp{color:var(--gain)}.gn{color:var(--loss)}
 @media (prefers-reduced-motion:reduce){.hk,.rg .fg,.ibb,.stats-list-item{animation:none!important}}
+.pvl{text-align:center;padding:28px 18px}.pvi{width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;margin:0 auto 14px;color:var(--ink)}
+.pvl input{display:block;width:100%;max-width:260px;box-sizing:border-box;text-align:center;letter-spacing:.2em;font-size:18px;margin:12px auto 6px}
+@keyframes idr{to{stroke-dashoffset:0}}@keyframes ifi{to{opacity:1}}
+.idr{stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){.idr{stroke-dashoffset:1;animation:idr 1.6s ease forwards}.ifi{opacity:0;animation:ifi .4s ease 1.3s forwards}}
+#idmvT{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#idmvT button{border-radius:10px;padding:10px 12px;text-align:left;font-size:13px;white-space:nowrap;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+#idmvT button.on{background:rgba(55,138,221,.16);border-color:#378ADD;color:#85B7EB}
+#g-side [data-v="Buy"]{color:var(--gain)}#g-side [data-v="Sell"]{color:var(--loss)}
 </style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -302,18 +311,20 @@ main{max-width:760px}
         <label>Actif<select id="f-asset"></select></label>
       </div>
       <div class="lb">Sens</div>
-      <div class="seg" id="g-side"><button type="button" data-v="Long"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Long</button><button type="button" data-v="Short"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Short</button></div>
+      <div class="seg" id="g-side"><button type="button" data-v="Buy"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Buy</button><button type="button" data-v="Sell"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Sell</button></div>
     </section>
     <section class="sec"><h3>1 · Analyse du setup</h3>
       <div class="lb">Structure du marché</div>
       <div class="seg" id="g-trend"><button type="button" data-v="Haussière"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Haussière</button><button type="button" data-v="Baissière"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Baissière</button><button type="button" data-v="Neutre"><svg class="i" aria-hidden="true"><use href="#i-flat"/></svg>Range</button></div>
       <div class="lb">BOS valide</div><select id="g-bos" data-k="bos"></select>
+      <button type="button" class="lnk" id="bosView" style="margin:8px 0 12px">Voir les modèles de BOS validé</button>
+      <div id="bosvWrap" hidden><div class="lb">Variante du BOS</div><select id="g-bosv" data-k="bosv"></select></div>
       <div class="lb">Session</div><select id="g-sess" data-k="sess"></select>
       <div class="lb">Type de setup</div><select id="g-stype" data-k="stype"></select>
       <div class="lb">Time frame d’analyse</div><select id="g-tf" data-k="tf"></select>
       <div class="lb">Zone d’action</div><select id="g-zone" data-k="zone"></select>
+      <div class="lb">IDM pris avant la réaction dans la zone</div><select id="g-zidm" data-k="zidm"></select>
       <div class="lb">Confluence</div><select id="g-confluences" aria-label="Confluence"></select>
-      <div class="lb">IDM (inducement)</div><select id="g-idm" data-k="idm"></select>
     </section>
     <section class="sec"><h3>2 · Confirmation</h3>
       <div class="lb">Type d’entrée</div><select id="g-etype" data-k="etype"></select>
@@ -372,6 +383,11 @@ main{max-width:760px}
   </div>
 </div>
 <div class="lbx" id="lbx" hidden><img id="lbi" alt=""></div>
+<div class="sh" id="idmv" hidden><div class="pn"><div class="ph"><h2 id="idmvH">BOS validé · modèles</h2><button type="button" class="ic" id="idmvX" aria-label="Fermer">✕</button></div>
+<div class="tch" id="idmvT"></div>
+<svg id="idmvS" width="100%" viewBox="0 0 380 200" role="img" aria-label="Schéma de la variante choisie"></svg>
+<p id="idmvC" style="color:var(--mute);font-size:13px;line-height:1.5;margin:8px 0 12px;min-height:58px"></p>
+</div></div>
 <script>
 /* ===== Stockage local : IndexedDB (grande capacité) avec cache mémoire synchrone ===== */
 const KV_DB="journal-trading",KV_STORE="kv";
@@ -461,9 +477,9 @@ function kvReloadLab(){
 
 const EMO=["Calme","Confiant","Stressé","Impatient","FOMO","Frustré"],TFS=["H4","H1","M30","M15","M5","M3","M1"],CTF=["H1","M30","M15","M10","M5","M3","M2","M1"],
 CONF=["BOS valide identifié","Structure claire","Zone d’action respectée","Liquidité prise","Confirmation d’entrée","Ratio R:R acceptable","Actualité vérifiée","Plan respecté"],
-YN=["Oui","Non"],K=["sess","stype","bos","zone","idm","etype","ctf","liq","choch","err"],
-LISTS={sess:["London","New York","Asia","Overlap","Autre"],stype:["Continuation","Reversal","Breakout","Autre"],bos:YN,zone:["Order Block","FVG","Breaker Block","Golden Zone"],idm:["Non applicable","Identifié, non balayé","Balayé avant le setup"],etype:["Agressive","Confirmé"],ctf:CTF,liq:YN,choch:YN,err:["Aucune","Entrée anticipée","Entrée tardive","Stop déplacé","Risque excessif","Absence de confirmation","Surtrading","Sortie prématurée","Autre"]};
-let trades=[],weekly={},accounts=[],acc="all",delAcc="",ref=null,uid=null,dl=null,assets=null,sm="R",ready=false,tab="d",FR="",FD="",cur=null,form={side:"Long",plan:true,emo:""},delArm=false;
+YN=["Oui","Non"],K=["sess","stype","bos","bosv","zone","zidm","etype","ctf","liq","choch","err"],
+LISTS={sess:["London","New York","Asia","Overlap","Autre"],stype:["Continuation","Reversal","Breakout","Autre"],bos:["Non","Oui sans IDM","Oui avec IDM pris avant"],bosv:["Variante 1","Variante 2"],zone:["Order Block","FVG","Breaker Block","Golden Zone"],zidm:YN,etype:["Agressive","Confirmé"],ctf:CTF,liq:YN,choch:YN,err:["Aucune","Entrée anticipée","Entrée tardive","Stop déplacé","Risque excessif","Absence de confirmation","Surtrading","Sortie prématurée","Autre"]};
+let trades=[],weekly={},accounts=[],acc="all",delAcc="",ref=null,uid=null,dl=null,assets=null,sm="R",ready=false,tab="d",FR="",FD="",cur=null,form={side:"Buy",plan:true,emo:""},delArm=false;
 let journalYear=new Date().getFullYear(),journalMonth=new Date().getMonth(),selectedJournalDate="",journalMonthOpen=false,journalDayOpen=false;
 const MONTHS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const $=s=>document.querySelector(s);
@@ -522,6 +538,96 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="an")e.target.classList.remove("err")});
 $("#as").addEventListener("click",e=>{if(e.target.id==="as")$("#as").hidden=true});
+/* ===== Verrouillage de la page Paramètres (code local, propre à cet appareil) ===== */
+let pvOk=false,pvFails=0,pvWait=0,pvLast=Date.now(),pvHid=0;
+const pvOn=()=>!!gdLS.get("pv_hash");
+async function pvHash(pin,salt){
+  try{
+    const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(salt),iterations:150000},k,256);
+    return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  }catch(e){let h=5381;const s=salt+"|"+pin;for(let r=0;r<2000;r++)for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return "f"+(h>>>0).toString(16)}
+}
+function pvSalt(){try{return [...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return String(Math.random()).slice(2)+Date.now()}}
+function pvLockView(){
+  return `<div class="sh2"><div><h2>Paramètres</h2><div class="sub">Section protégée</div></div></div><div class="card pvl"><div class="pvi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div><h2 style="font-size:16px;color:var(--ink);text-transform:none;letter-spacing:0">Paramètres verrouillés</h2><p class="ms">Entre ton code pour accéder à la sauvegarde Google Drive et aux réglages.</p><input id="pvIn" type="password" autocomplete="off" enterkeyhint="done" placeholder="Code" aria-label="Code de déverrouillage"><div class="ms" id="pvMsg" style="min-height:18px;margin-bottom:10px"></div><button class="pr" id="pvGo" style="width:100%;max-width:260px">Déverrouiller</button></div>`;
+}
+async function pvTry(){
+  const i=$("#pvIn"),m=$("#pvMsg");if(!i)return;
+  if(Date.now()<pvWait){m.textContent="Trop d’essais. Réessaie dans "+Math.ceil((pvWait-Date.now())/1000)+" s.";return}
+  const h=await pvHash(i.value,gdLS.get("pv_salt")||"");
+  if(h===gdLS.get("pv_hash")){pvOk=true;pvFails=0;pvLast=Date.now();render();return}
+  pvFails++;if(pvFails>=5)pvWait=Date.now()+Math.min(300,30*(pvFails-4))*1000;
+  i.classList.remove("err");void i.offsetWidth;i.classList.add("err");i.value="";m.textContent="Code incorrect.";i.focus();
+}
+function pvCard(){
+  const on=pvOn(),f=(id,lab)=>`<label class="fl">${lab}<input id="${id}" type="password" autocomplete="new-password" placeholder="••••"></label>`;
+  return `<div class="card"><h2>Verrouillage des paramètres</h2><p class="ms" style="margin:0 0 12px">${on?"Le verrouillage est actif sur cet appareil : l’URL du script et le code secret sont protégés.":"Protège cette page (URL du script, code secret, sauvegardes) par un code. Il reste sur cet appareil et n’est pas envoyé sur Drive."}</p>${f("pvN1",on?"Nouveau code (4 caractères minimum)":"Code (4 caractères minimum)")}${f("pvN2","Confirmer le code")}<button class="pr" id="pvSet" style="width:100%">${on?"Changer le code":"Activer le verrouillage"}</button>${on?`<button class="gh" id="pvOff" style="width:100%;margin-top:8px">Retirer le verrouillage</button>`:""}<div class="ms" id="pvMsg2" style="margin-top:8px;min-height:18px"></div></div>`;
+}
+async function pvSave(){
+  const a=$("#pvN1").value,b=$("#pvN2").value,m=$("#pvMsg2");
+  if(a.length<4){m.textContent="Le code doit contenir au moins 4 caractères.";return}
+  if(a!==b){m.textContent="Les deux codes ne correspondent pas.";return}
+  const s=pvSalt();gdLS.set("pv_salt",s);gdLS.set("pv_hash",await pvHash(a,s));
+  pvOk=true;pvLast=Date.now();render();const m2=$("#pvMsg2");if(m2)m2.textContent="Verrouillage enregistré. Garde ton code en lieu sûr.";
+}
+function pvRemove(){if(!confirm("Retirer le verrouillage des paramètres ?"))return;gdLS.del("pv_hash");gdLS.del("pv_salt");pvOk=false;render()}
+["click","keydown","input","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{pvLast=Date.now()},true));
+setInterval(()=>{if(pvOk&&pvOn()&&Date.now()-pvLast>120000){pvOk=false;if(tab==="p")render()}},15000);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden")pvHid=Date.now();
+  else if(pvOn()&&pvHid&&Date.now()-pvHid>60000){pvOk=false;if(tab==="p")render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="pvIn"){e.preventDefault();pvTry()}});
+const idmv=(()=>{
+  const K={idm:"#BA7517",lvl:"#7F77DD",poi:"#1D9E75",sweep:"#D85A30",n:"#888780"},f=y=>215-y;
+  const V1={c:"Variante 1 : l’IDM est pris avant le BOS. Le prix balaye l’IDM sans casser le HL, repart et casse le sommet précédent (BOS validé), puis revient réagir dans l’OB d’origine.",
+  p:[[30,172],[78,100],[112,142],[140,112],[160,128],[182,106],[205,138],[260,70],[305,137],[350,48]],
+  m:[[1,"Sommet",0,-12,"n"],[2,"HL",0,16,"n"],[4,"IDM",0,15,"idm"]],
+  l:[[100,78,236,"lvl","BOS validé",200,90,"middle"],[128,160,198,"idm","",0,0,"middle"]],
+  z:[[190,130,322,144,"OB / POI",326,137,"start","poi"]],r:[[198,128,"IDM pris",214,152,"start"]],e:[8,"Entrée",0,18]};
+  const V2={c:"Variante 2 : le premier BOS se fait sans IDM pris. Le prix fait un nouveau sommet, revient balayer l’IDM dans l’OB/POI, puis casse ce sommet : BOS validé après IDM pris.",
+  p:[[40,176],[68,81],[126,122],[182,67],[226,145],[340,40]],m:[[2,"",0,0,"idm"]],
+  l:[[81,68,168,"lvl","BOS",118,72,"middle"],[122,126,213,"idm","IDM",172,113,"middle"],[67,182,311,"lvl","BOS validé",262,58,"middle"],[147,28,365,"n","",0,0,"middle"]],
+  z:[[28,141,365,153,"OB / POI",150,147,"middle","poi"]],r:[[213,122,"",0,0,"start"]],e:[4,"Entrée",0,22]};
+  const mir=(P,c)=>({c,p:P.p.map(([x,y])=>[x,f(y)]),m:P.m.map(([i,t,dx,dy,k])=>[i,t==="Sommet"?"Creux":t==="HL"?"LH":t,dx,-dy,k]),
+    l:P.l.map(([y,a,b,k,t,x,ty,an])=>[f(y),a,b,k,t,x,f(ty),an]),z:P.z.map(([a,y1,b,y2,t,x,ty,an,k])=>[a,f(y2),b,f(y1),t,x,f(ty),an,k]),
+    r:P.r.map(([x,y,t,a,b,an])=>[x,f(y),t,a,f(b),an]),e:[P.e[0],P.e[1],0,-P.e[3]]});
+  const D=[{n:"Variante 1 · haussier",...V1},{n:"Variante 1 · baissier",...mir(V1,"Miroir de la variante 1 : l’IDM est pris avant le BOS. Le prix balaye l’IDM sans casser le LH, casse le creux précédent (BOS validé), puis revient réagir dans l’OB d’origine.")},
+    {n:"Variante 2 · haussier",...V2},{n:"Variante 2 · baissier",...mir(V2,"Miroir de la variante 2 : le premier BOS se fait sans IDM pris. Le prix fait un nouveau creux, revient balayer l’IDM dans l’OB/POI, puis casse ce creux : BOS validé après IDM pris.")}];
+  let cur=0;
+  const tx=(x,y,t,c,a,w)=>t?`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" dominant-baseline="central" font-size="12"${w?' font-weight="500"':""} class="ifi" style="fill:${c}">${t}</text>`:"";
+  function show(i){
+    cur=i;const P=D[i];let h="";
+    P.z.forEach(([a,y1,b,y2,t,x,y,an,k])=>{const c=K[k||"poi"];h+=`<rect x="${a}" y="${y1}" width="${b-a}" height="${y2-y1}" rx="3" fill-opacity=".16" stroke-width=".5" style="fill:${c};stroke:${c}"/>`+tx(x,y,t,c,an)});
+    P.l.forEach(([y,a,b,k,t,x,ty,an])=>{h+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke-width="${k==="n"?.8:1.2}" stroke-dasharray="${k==="n"?"6 4":"4 3"}" style="stroke:${K[k]}"/>`+tx(x,ty,t,K[k],an,1)});
+    h+=`<polyline class="idr" pathLength="1" points="${P.p.map(q=>q.join(",")).join(" ")}" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--ink)"/>`;
+    P.m.forEach(([j,t,dx,dy,k])=>{const q=P.p[j];h+=`<circle cx="${q[0]}" cy="${q[1]}" r="2.5" class="ifi" style="fill:${K[k]}"/>`+tx(q[0]+dx,q[1]+dy,t,K[k],"middle",1)});
+    P.r.forEach(([x,y,t,a,b,an])=>{h+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke-width="1.5" class="ifi" style="stroke:${K.sweep}"/>`+tx(a,b,t,K.sweep,an,1)});
+    const q=P.p[P.e[0]];h+=`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" class="ifi" style="fill:${K.poi}"/>`+tx(q[0]+P.e[2],q[1]+P.e[3],P.e[1],K.poi,"middle",1);
+    document.getElementById("idmvS").innerHTML=h;
+    document.getElementById("idmvC").textContent=P.c;
+    document.querySelectorAll("#idmvT button").forEach((b,j)=>b.classList.toggle("on",j===i));
+  }
+  function open(v,view){
+    const T=document.getElementById("idmvT");
+    if(!T.children.length)D.forEach((P,i)=>{const b=document.createElement("button");b.type="button";b.dataset.i=i;b.textContent=P.n;T.appendChild(b)});
+    document.getElementById("idmv").hidden=false;show(v==="Variante 2"?2:0);
+  }
+  const close=()=>{document.getElementById("idmv").hidden=true};
+  return{open,close,show};
+})();
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("#bosView,#idmvX,#idmvT button");if(!b)return;
+  if(b.id==="bosView")idmv.open("");else if(b.id==="idmvX")idmv.close();else idmv.show(Number(b.dataset.i));
+});
+document.getElementById("idmv").addEventListener("click",e=>{if(e.target.id==="idmv")idmv.close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("idmv").hidden)idmv.close()});
+function bosvToggle(){const w=$("#bosvWrap");if(w)w.hidden=form.bos!=="Oui avec IDM pris avant"}
+document.addEventListener("change",e=>{
+  if(!e.target||e.target.id!=="g-bos")return;
+  setTimeout(()=>{if(form.bos!=="Oui avec IDM pris avant"){form.bosv="";const s=$("#g-bosv");if(s)s.value=""}bosvToggle()},0);
+});
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),3200)}
 
 async function init(){
@@ -599,12 +705,13 @@ function donut(w,l,n){
   const seg=(v,c)=>{const d=v/t*C,r=`<circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="12" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-o}" transform="rotate(-90 50 50)"/>`;o+=d;return r};
   return `<svg viewBox="0 0 100 100" width="120" role="img" aria-label="Répartition gagnants, perdants, break-even">${seg(w,"var(--gain)")}${seg(l,"var(--loss)")}${seg(n,"var(--mute)")}<text x="50" y="56" text-anchor="middle" font-size="19" font-weight="600" fill="var(--ink)">${Math.round(w/t*100)} %</text></svg>`;
 }
-function render(){
+function migSide(){trades.forEach(t=>{if(t&&t.side==="Long")t.side="Buy";else if(t&&t.side==="Short")t.side="Sell"})}
+function render(){migSide();
   document.querySelectorAll(".tb").forEach(b=>b.setAttribute("aria-current",b.dataset.t===tab?"page":"false"));
   $("#mode").textContent=!ready?"Chargement…":ref?"Données privées, synchronisées avec ton compte":"Données enregistrées sur cet appareil uniquement";
   $("#mode").textContent+=" · v12"+gdBadge();
   fillAcc();
-  $("#view").innerHTML=!ready?"":({d:dashView,j:journal,a:analyseView,b:bilanView,c:comptesView,p:paramView}[tab]||dashView)();
+  $("#view").innerHTML=!ready?"":({d:dashView,j:journal,a:analyseView,b:bilanView,c:comptesView,p:()=>pvOn()&&!pvOk?pvLockView():paramView()}[tab]||dashView)();
   animCounts();
 }
 function journal(){
@@ -638,13 +745,13 @@ function journal(){
   let h=`<div class="sh2"><div><h2>Mes trades</h2><div class="sub">Historique organisé par année, mois et journée</div></div></div>${flt()}${yearSelect}<div class="monthgrid">${tileCards.join("")}</div>`;
   return h;
 }
-const flt=()=>`<div class="flt"><select id="fr" aria-label="Résultat">${["","Win","Loss","BE"].map(v=>`<option value="${v}"${v===FR?" selected":""}>${v||"Tous les résultats"}</option>`).join("")}</select><select id="fd" aria-label="Direction">${["","Long","Short"].map(v=>`<option value="${v}"${v===FD?" selected":""}>${v||"Toutes directions"}</option>`).join("")}</select></div>`;
+const flt=()=>`<div class="flt"><select id="fr" aria-label="Résultat">${["","Win","Loss","BE"].map(v=>`<option value="${v}"${v===FR?" selected":""}>${v||"Tous les résultats"}</option>`).join("")}</select><select id="fd" aria-label="Direction">${["","Buy","Sell"].map(v=>`<option value="${v}"${v===FD?" selected":""}>${v||"Toutes directions"}</option>`).join("")}</select></div>`;
 const mc=(n,c,lab,v,sub,vc="")=>`<div class="mc"><div class="mi ${c}">${ic(n)}</div><div class="ml">${lab}</div><div class="mv ${vc}">${v}</div><div class="ms">${sub}</div></div>`;
 const pcx=x=>x==null?"–":Math.round(x)+" %";
 function rowHtml(t){
   const r=rOf(t),n=(t.shots||[]).length;
   const sub=[acc==="all"&&accounts.length>1?an(t.acc):"",t.tf,t.stype||"Sans setup",t.trend,t.emo].filter(Boolean).map(esc).join(" · ")+(t.plan?"":' · <span class="flag">plan non respecté</span>')+(n?" · "+n+" capture"+(n>1?"s":""):"");
-  return `<button class="row" data-id="${t.id}"><i class="${cls(t.res)}"></i><span class="rm"><span class="${t.side==="Short"?"neg":"pos"}">${ic(t.side==="Short"?"down":"up")}</span> <b>${esc(t.asset||"Sans actif")}</b> ${esc(t.side)}<small>${sub}</small></span><span class="rv"><b class="${cls(r)}">${fR(r)}</b><small>${fE(t.res)}</small></span></button>`;
+  return `<button class="row" data-id="${t.id}"><i class="${cls(t.res)}"></i><span class="rm"><span class="${t.side==="Sell"?"neg":"pos"}">${ic(t.side==="Sell"?"down":"up")}</span> <b>${esc(t.asset||"Sans actif")}</b> <span class="${t.side==="Sell"?"neg":"pos"}">${esc(t.side)}</span><small>${sub}</small></span><span class="rv"><b class="${cls(r)}">${fR(r)}</b><small>${fE(t.res)}</small></span></button>`;
 }
 function dashView(){
   const trades=vt(),s=stats(trades);
@@ -652,7 +759,7 @@ function dashView(){
   if(!trades.length)return h+`<div class="empty">${nAll()?"Aucun trade sur ce compte.":"Aucun trade pour l’instant."}<br>Appuie sur « + Nouveau trade » pour commencer.</div>`;
   const w=trades.filter(t=>t.res>0).length,l=trades.filter(t=>t.res<0).length,n=trades.length-w-l,dd=maxDD(trades),cap=capOf(),cnt=f=>trades.filter(f).length;
   const dot=c=>`<span class="dot" style="background:${c}"></span>`,pt=v=>Math.round(v/trades.length*100)+" %";
-  h+=balBox(s)+`<div class="cards">`+mc("trend","g","Taux de réussite",pcx(s.win),`${w} gagnants · ${l} perdants`)+mc("dollar","b","Profit total",fE(s.eur),"Gains moins pertes",cls(s.eur))+mc("target","a","R moyen",fR(s.ex),"Espérance par trade",cls(s.ex))+mc("list","v","Total trades",trades.length,`${n} break-even`)+mc("check","g","Plan respecté",cnt(t=>t.plan),pcx(s.plan)+" des trades")+mc("diamond","b","BOS valide",cnt(t=>t.bos==="Oui"),"trades avec BOS")+mc("alert","r","Hors plan",cnt(t=>!t.plan),"à analyser","neg")+mc("x","r","Erreurs déclarées",cnt(t=>t.err&&t.err!=="Aucune"),"trades concernés")+`</div>`;
+  h+=balBox(s)+`<div class="cards">`+mc("trend","g","Taux de réussite",pcx(s.win),`${w} gagnants · ${l} perdants`)+mc("dollar","b","Profit total",fE(s.eur),"Gains moins pertes",cls(s.eur))+mc("target","a","R moyen",fR(s.ex),"Espérance par trade",cls(s.ex))+mc("list","v","Total trades",trades.length,`${n} break-even`)+mc("check","g","Plan respecté",cnt(t=>t.plan),pcx(s.plan)+" des trades")+mc("diamond","b","BOS valide",cnt(t=>/^Oui/.test(t.bos||"")),"trades avec BOS")+mc("alert","r","Hors plan",cnt(t=>!t.plan),"à analyser","neg")+mc("x","r","Erreurs déclarées",cnt(t=>t.err&&t.err!=="Aucune"),"trades concernés")+`</div>`;
   h+=`<div class="card"><h2>Courbe de capital</h2><div class="cvt"><button data-cv="R" aria-pressed="${sm==="R"}">En R</button><button data-cv="$" aria-pressed="${sm==="$"}">En $</button></div>${curve(trades,sm)}</div>`;
   h+=`<div class="card"><h2>Répartition des résultats</h2><div class="wr">${donut(w,l,n)}<ul><li>${dot("var(--gain)")}${w} gagnants (${pt(w)})</li><li>${dot("var(--loss)")}${l} perdants (${pt(l)})</li><li>${dot("var(--mute)")}${n} break-even (${pt(n)})</li></ul></div></div>`;
   const k=(a,v,c="")=>`<div class="k"><small>${a}</small><b class="${c}">${v}</b></div>`;
@@ -677,13 +784,13 @@ function comptesView(){
 }
 function paramView(){
   const n=nAll();
-  return `<div class="sh2"><div><h2>Paramètres</h2><div class="sub">Données · Sauvegarde</div></div></div><div class="card"><h2>Protection de tes données</h2><p class="ms" style="margin:0 0 12px">${ref?"Données privées, synchronisées avec ton compte.":"Données enregistrées sur cet appareil uniquement."} ${n} trade${n>1?"s":""}, ${accounts.length} compte${accounts.length>1?"s":""}.</p><button class="lnk" id="fullBackup">${ic("dl")}Sauvegarder toutes mes données (JSON)</button><p class="ft" style="margin:8px 0 14px">Inclut les trades, comptes, revues, réglages et captures locales. Les captures en ligne sont intégrées si leur serveur l’autorise ; sinon leur lien est conservé.</p><button class="lnk" id="chooseRestore">${ic("dl")}Restaurer une sauvegarde</button><input id="restoreFile" type="file" accept=".json,application/json" hidden><p class="ft" style="margin:8px 0 0">La restauration vérifie le fichier et crée d’abord une sauvegarde de tes données actuelles.</p><div id="backupMsg"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3 style="margin:0 0 8px">Export tableau (CSV)</h3><button class="lnk" id="csv">${ic("dl")}${dl?"Exporter en CSV":"Copier mes données"}</button><div id="cp"></div></div>${gdCard()}<div class="card"><h2>À propos</h2><p class="ms" style="margin:0">Journal de trading · v10. Devise : dollar ($).</p></div>`;
+  return `<div class="sh2"><div><h2>Paramètres</h2><div class="sub">Données · Sauvegarde</div></div></div>${pvCard()}<div class="card"><h2>Protection de tes données</h2><p class="ms" style="margin:0 0 12px">${ref?"Données privées, synchronisées avec ton compte.":"Données enregistrées sur cet appareil uniquement."} ${n} trade${n>1?"s":""}, ${accounts.length} compte${accounts.length>1?"s":""}.</p><button class="lnk" id="fullBackup">${ic("dl")}Sauvegarder toutes mes données (JSON)</button><p class="ft" style="margin:8px 0 14px">Inclut les trades, comptes, revues, réglages et captures locales. Les captures en ligne sont intégrées si leur serveur l’autorise ; sinon leur lien est conservé.</p><button class="lnk" id="chooseRestore">${ic("dl")}Restaurer une sauvegarde</button><input id="restoreFile" type="file" accept=".json,application/json" hidden><p class="ft" style="margin:8px 0 0">La restauration vérifie le fichier et crée d’abord une sauvegarde de tes données actuelles.</p><div id="backupMsg"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3 style="margin:0 0 8px">Export tableau (CSV)</h3><button class="lnk" id="csv">${ic("dl")}${dl?"Exporter en CSV":"Copier mes données"}</button><div id="cp"></div></div>${gdCard()}<div class="card"><h2>À propos</h2><p class="ms" style="margin:0">Journal de trading · v10. Devise : dollar ($).</p></div>`;
 }
 const wr=a=>a.length?a.filter(t=>t.res>0).length/a.length*100:null;
 function splitBy(ts,fn){const g={};ts.forEach(t=>{const k=fn(t);if(k)(g[k]=g[k]||[]).push(t)});return Object.entries(g).map(([k,a])=>({k,a,n:a.length,w:wr(a),R:a.reduce((q,t)=>q+(rOf(t)||0),0)}))}
 function coach(ts){
   const up=[],dn=[];
-  [["Session",t=>t.sess],["Time frame",t=>t.tf],["Zone d’action",t=>t.zone],["Structure",t=>t.trend],["Type d’entrée",t=>t.etype]].forEach(([l,fn])=>{
+  [["Session",t=>t.sess],["Time frame",t=>t.tf],["Zone d’action",t=>t.zone],["IDM pris avant la zone",t=>t.zidm],["Structure",t=>t.trend],["Type d’entrée",t=>t.etype]].forEach(([l,fn])=>{
     const g=splitBy(ts,fn).filter(x=>x.n>=3).sort((a,b)=>b.R-a.R);
     if(g.length>1){const b=g[0],w=g[g.length-1];
       if(b.R>0)up.push(`${l} : ${b.k} est ton meilleur contexte (${fR(b.R)}, ${Math.round(b.w)} % de réussite, ${b.n} trades).`);
@@ -691,7 +798,7 @@ function coach(ts){
   });
   const er=splitBy(ts,t=>t.err&&t.err!=="Aucune"?t.err:"").sort((a,b)=>b.n-a.n);
   if(er[0])dn.push(`Erreur la plus fréquente : ${er[0].k} (${er[0].n} fois).`);
-  const bY=ts.filter(t=>t.bos==="Oui"),bN=ts.filter(t=>t.bos==="Non");
+  const bY=ts.filter(t=>/^Oui/.test(t.bos||"")),bN=ts.filter(t=>t.bos==="Non");
   if(bY.length>=3&&bN.length>=3)(wr(bY)>wr(bN)?up:dn).push(`BOS : ${Math.round(wr(bY))} % de réussite avec un BOS valide, contre ${Math.round(wr(bN))} % sans.`);
   const pN=ts.filter(t=>!t.plan);
   if(pN.length)dn.push(`${pN.length} trade${pN.length>1?"s":""} hors plan : ${fR(pN.reduce((q,t)=>q+(rOf(t)||0),0))} au total.`);
@@ -711,7 +818,7 @@ let labWeights={expectancy:30,pf:25,dd:20,regularity:15,sample:10};
 let labSaved=[];
 try{labSaved=JSON.parse(kvs.getItem("tjLabSaved")||"[]");if(!Array.isArray(labSaved))labSaved=[]}catch(e){labSaved=[]}
 try{const savedWeights=JSON.parse(kvs.getItem("tjLabWeights")||"null");if(savedWeights&&Object.values(savedWeights).reduce((a,b)=>a+Number(b||0),0)===100)labWeights=savedWeights}catch(e){}
-const LAB_FIELDS={accountType:"Type de compte",asset:"Actif",side:"Direction",trend:"Structure",tf:"Timeframe",ctf:"TF confirmation",stype:"Type de setup",sess:"Session",bos:"BOS",zone:"Zone d’action",confluences:"Confluences",idm:"IDM",liq:"Liquidité",choch:"CHoCH",etype:"Type d’entrée",plan:"Respect du plan",emo:"Émotion",err:"Erreur"};
+const LAB_FIELDS={accountType:"Type de compte",asset:"Actif",side:"Direction",trend:"Structure",tf:"Timeframe",ctf:"TF confirmation",stype:"Type de setup",sess:"Session",bos:"BOS",zone:"Zone d’action",confluences:"Confluences",bosv:"Variante du BOS",zidm:"IDM pris avant la zone",liq:"Liquidité",choch:"CHoCH",etype:"Type d’entrée",plan:"Respect du plan",emo:"Émotion",err:"Erreur"};
 const labVal=(t,k)=>k==="plan"?(t.plan===true?"Oui":t.plan===false?"Non":"Non renseigné"):k==="accountType"?((accounts.find(a=>a.id===t.acc)||{}).type||"Personnel"):k==="confluences"?((Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).join(" + ")||"Aucune"):((t[k]||"Non renseigné"));
 const labPeriodLabel=()=>({all:"Toutes les dates",7:"7 derniers jours",30:"30 derniers jours",90:"3 derniers mois",365:"12 derniers mois",custom:"Dates personnalisées"}[labPeriod]||"Toutes les dates");
 function labBaseTrades(){let a=vt().filter(t=>t&&t.res!==null&&t.res!==undefined&&t.res!==""&&Number.isFinite(Number(t.res)));const now=new Date();now.setHours(23,59,59,999);let cutoff=null;if(labPeriod!=="all"&&labPeriod!=="custom"){cutoff=new Date();cutoff.setDate(cutoff.getDate()-Number(labPeriod));cutoff.setHours(0,0,0,0)}return a.filter(t=>{const d=new Date((t.date||"")+"T12:00:00");if(!Number.isFinite(d.getTime()))return false;if(cutoff&&d<cutoff)return false;if(labPeriod==="custom"){if(labFrom&&t.date<labFrom)return false;if(labTo&&t.date>labTo)return false}if(Object.entries(labFilterValues).some(([k,v])=>v&&labVal(t,k)!==v))return false;if(labField&&labValue&&labVal(t,labField)!==labValue)return false;return true}).sort(cmp)}
@@ -722,13 +829,13 @@ function labPct(v){return v==null?"—":labFmt(v,1)+" %"}
 function labCard(label,value,sub="",tone=""){return `<div class="mc"><div class="ml">${label}</div><div class="mv ${tone}">${value}</div><div class="ms">${sub}</div></div>`}
 function labTable(title,groups){if(!groups.length)return `<div class="card"><h2>${title}</h2><div class="labempty">Pas assez de données renseignées pour cette analyse.</div></div>`;return `<div class="card"><h2>${title}</h2><div class="labtablewrap"><table><tr><th>Configuration</th><th>Trades</th><th>Réussite</th><th>Espérance R</th><th>PF</th><th>Total R</th></tr>${groups.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.m.n}</td><td>${labPct(g.m.win)}</td><td>${labFmt(g.m.exp)}</td><td>${labPF(g.m.pf)}</td><td class="${cls(g.m.netR)}">${fR(g.m.netR)}</td></tr>`).join("")}</table></div></div>`}
 function labGroups(ts,key){const map=new Map();ts.forEach(t=>{const v=labVal(t,key)||"Non renseigné";if(!map.has(v))map.set(v,[]);map.get(v).push(t)});return [...map.entries()].map(([name,a])=>({name,ts:a,m:labMetrics(a)})).sort((a,b)=>b.m.n-a.m.n)}
-function labConfluences(t){const a=[...(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).filter(c=>c!=="Aucune")];if(t.bos==="Oui")a.push("BOS");if(t.idm&&t.idm!=="Non applicable")a.push("IDM");if(t.liq==="Oui")a.push("Liquidité");if(t.choch==="Oui")a.push("CHoCH");if(t.zone&&t.zone!=="Autre")a.push(t.zone);(t.conf||[]).forEach(c=>{if(["BOS valide identifié","Structure claire","Zone d’action respectée","Liquidité prise","Confirmation d’entrée"].includes(c)){const m={"BOS valide identifié":"BOS","Structure claire":"Structure","Zone d’action respectée":"Zone respectée","Liquidité prise":"Liquidité","Confirmation d’entrée":"Confirmation"}[c];if(!a.includes(m))a.push(m)}});return [...new Set(a)].sort()}
+function labConfluences(t){const a=[...(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).filter(c=>c!=="Aucune")];if(/^Oui/.test(t.bos||""))a.push("BOS");if(t.liq==="Oui")a.push("Liquidité");if(t.choch==="Oui")a.push("CHoCH");if(t.zone&&t.zone!=="Autre")a.push(t.zone);if(t.zidm==="Oui")a.push("IDM avant zone");(t.conf||[]).forEach(c=>{if(["BOS valide identifié","Structure claire","Zone d’action respectée","Liquidité prise","Confirmation d’entrée"].includes(c)){const m={"BOS valide identifié":"BOS","Structure claire":"Structure","Zone d’action respectée":"Zone respectée","Liquidité prise":"Liquidité","Confirmation d’entrée":"Confirmation"}[c];if(!a.includes(m))a.push(m)}});return [...new Set(a)].sort()}
 function labComboGroups(ts){const map=new Map();ts.forEach(t=>{const c=labConfluences(t);if(!c.length)return;const k=c.join(" + ");if(!map.has(k))map.set(k,[]);map.get(k).push(t)});return [...map.entries()].map(([name,a])=>({name,ts:a,m:labMetrics(a)})).sort((a,b)=>b.m.n-a.m.n)}
 function labRankScore(m){const clamp=x=>Math.max(0,Math.min(100,x));const ex=m.exp==null?0:clamp((m.exp+1)*50);const pf=m.pf==null?0:m.pf===Infinity?100:clamp(m.pf/3*100);const dd=clamp(100/(1+m.dd));const reg=m.sd==null?0:clamp(100/(1+m.sd));const sample=clamp(m.nR/20*100);return (ex*labWeights.expectancy+pf*labWeights.pf+dd*labWeights.dd+reg*labWeights.regularity+sample*labWeights.sample)/100}
 function labRankings(ts){const all=[];Object.keys(LAB_FIELDS).forEach(k=>labGroups(ts,k).forEach(g=>{if(g.name!=="Non renseigné")all.push({...g,type:LAB_FIELDS[k]})}));labComboGroups(ts).forEach(g=>all.push({...g,type:"Confluences SMC"}));const seen=new Set();return all.filter(g=>g.m.nR>0).filter(g=>{const k=g.type+"|"+g.name;if(seen.has(k))return false;seen.add(k);return true}).map(g=>({...g,score:labRankScore(g.m)})).sort((a,b)=>b.score-a.score)}
 function labOverview(ts){const m=labMetrics(ts);const ranks=labRankings(ts),ready=ranks.filter(x=>x.m.nR>=20),small=ranks.filter(x=>x.m.nR<20);const best=ready[0];const leaders=ready.length?[["Meilleur taux de réussite",[...ready].filter(x=>x.m.win!=null).sort((a,b)=>b.m.win-a.m.win)[0],x=>labPct(x.m.win)],["Meilleure espérance",[...ready].filter(x=>x.m.exp!=null).sort((a,b)=>b.m.exp-a.m.exp)[0],x=>fR(x.m.exp)],["Meilleur Profit Factor",[...ready].filter(x=>x.m.pf!=null).sort((a,b)=>b.m.pf-a.m.pf)[0],x=>labPF(x.m.pf)],["Meilleur résultat cumulé",[...ready].sort((a,b)=>b.m.netR-a.m.netR)[0],x=>fR(x.m.netR)],["Drawdown le plus faible",[...ready].sort((a,b)=>a.m.dd-b.m.dd)[0],x=>fR(-x.m.dd)]]:[];return `<div class="sh2"><div><h2>Vue analytique</h2><div class="sub">${labPeriodLabel()} · ${ts.length} trades retenus</div></div></div><div class="cards">${labCard("Trades analysés",m.n,m.nR+" avec résultat en R")}${labCard("Taux de réussite",labPct(m.win),m.w+" gagnants · "+m.l+" perdants")}${labCard("Espérance",m.exp==null?"—":fR(m.exp),"Par trade avec R renseigné",cls(m.exp))}${labCard("Profit factor",labPF(m.pf),"Gains bruts / pertes brutes")}${labCard("Résultat cumulé",fR(m.netR),"Sur "+m.nR+" trades en R",cls(m.netR))}${labCard("Drawdown max",fR(-m.dd),"Calculé sur la courbe cumulée","neg")}</div>${best?`<div class="card"><h2>Configuration en tête du classement</h2><div class="labrow"><span><b>${esc(best.name)}</b><div class="labmuted">${esc(best.type)} · ${best.m.nR} trades avec R exploitable</div></span><b class="labscore">${labFmt(best.score,1)}/100</b></div><div class="labmuted">Score indicatif calculé avec les pondérations actuelles. Il ne prédit pas les performances futures.</div></div>`:`<div class="card"><h2>Classement</h2><div class="labempty">Aucune configuration n'atteint encore les 20 trades requis pour le classement principal.</div></div>`}${leaders.length?`<div class="card"><h2>Meilleurs indicateurs distincts</h2>${leaders.map(([label,g,fmt])=>g?`<div class="labrow"><span>${label}<div class="labmuted">${esc(g.name)} · ${esc(g.type)} · ${g.m.nR} trades en R</div></span><b>${fmt(g)}</b></div>`:"").join("")}<p class="labmuted">Chaque indicateur désigne un gagnant différent possible : ils ne mesurent pas la même chose.</p></div>`:""}<div class="card"><h2>Lecture rapide</h2><ul class="cl">${m.nR<20?`<li>Échantillon global inférieur à 20 trades avec R exploitable : interpréter les résultats avec prudence.</li>`:""}${m.pf!=null&&m.pf<1?"<li>Le Profit Factor est inférieur à 1 : les pertes brutes dépassent les gains bruts.</li>":""}${m.win!=null&&m.win>=60&&m.exp!=null&&m.exp<=0?"<li>Le taux de réussite est élevé mais l'espérance est nulle ou négative : le gain moyen ne compense pas les pertes.</li>":""}${m.nR<m.n?"<li>Certains trades n'ont pas de risque exploitable : ils ne sont pas inclus dans les indicateurs exprimés en R.</li>":""}${!m.n?"<li>Ajoute des trades clôturés pour commencer l'analyse.</li>":""}<li>Ces résultats décrivent les données saisies ; ils ne démontrent pas une relation de cause à effet.</li></ul></div>`}
-function labConfigurations(ts){const keys=["asset","side","trend","tf","ctf","setup","stype","sess","bos","idm","liq","choch","zone","etype","plan","emo","err"];let h=`<div class="sh2"><div><h2>Configurations</h2><div class="sub">Critères individuels et combinaisons observées</div></div></div>`;keys.forEach(k=>{const g=labGroups(ts,k);if(g.length>1)h+=labTable("Par "+LAB_FIELDS[k],g)});const combos=labComboGroups(ts);h+=labTable("Combinaisons de confluences SMC observées",combos.map(g=>({...g,m:g.m})));h+=`<p class="labmuted">Le moteur ne génère pas toutes les combinaisons théoriques : il regroupe les confluences réellement présentes dans les trades. Aucune limite fixe de confluences n'est imposée.</p>`;return h}
-function labCompare(ts){const values=labGroups(ts,labCompareField).map(x=>x.name).filter(x=>x!=="Non renseigné");if(!labCompareA&&values.length)labCompareA=values[0];if(!labCompareB&&values.length>1)labCompareB=values[1];const confs=["BOS","IDM","Liquidité","CHoCH","Order Block","FVG","Discount","Premium","Structure","Zone respectée","Confirmation"];const confHtml=(side,selected)=>`<div class="card"><h2>Confluences requises · Groupe ${side}</h2><div class="chips">${confs.map(c=>`<button type="button" data-labconf="${side}" data-conf="${esc(c)}" aria-pressed="${selected.includes(c)}">${esc(c)}</button>`).join("")}</div></div>`;const selected=(side)=>side==="A"?labCompareConfA:labCompareConfB;const matches=(t,arr)=>!arr.length||arr.every(c=>labConfluences(t).includes(c));const a=ts.filter(t=>(labCompareConfA.length?matches(t,labCompareConfA):labVal(t,labCompareField)===labCompareA)),b=ts.filter(t=>(labCompareConfB.length?matches(t,labCompareConfB):labVal(t,labCompareField)===labCompareB)),ma=labMetrics(a),mb=labMetrics(b);const opts=values.map(v=>`<option value="${esc(v)}"${v===labCompareA?" selected":""}>${esc(v)}</option>`).join("");const optsB=values.map(v=>`<option value="${esc(v)}"${v===labCompareB?" selected":""}>${esc(v)}</option>`).join("");const labelA=labCompareConfA.length?labCompareConfA.join(" + "):labCompareA,labelB=labCompareConfB.length?labCompareConfB.join(" + "):labCompareB;return `<div class="sh2"><div><h2>Comparateur</h2><div class="sub">Comparaison manuelle de deux configurations</div></div></div><div class="card"><h2>Comparaison par critère</h2><label>Critère<select id="labCompareField">${Object.entries(LAB_FIELDS).map(([k,v])=>`<option value="${k}"${k===labCompareField?" selected":""}>${v}</option>`).join("")}</select></label><div class="labcompare"><label>Groupe A<select id="labCompareA">${opts}</select></label><label>Groupe B<select id="labCompareB">${optsB}</select></label></div><p class="labmuted">Exemples : Londres contre New York, M15 contre H1, Long contre Short.</p></div><div class="card"><h2>Comparaison SMC personnalisée</h2><p class="labmuted">Coche les confluences que chaque groupe doit contenir. Les groupes peuvent contenir autant de confluences que nécessaire.</p><div class="labmuted">Groupe A</div><div class="chips" style="margin:7px 0 12px">${confs.map(c=>`<button type="button" data-labconf="A" data-conf="${esc(c)}" aria-pressed="${labCompareConfA.includes(c)}">${esc(c)}</button>`).join("")}</div><div class="labmuted">Groupe B</div><div class="chips" style="margin-top:7px">${confs.map(c=>`<button type="button" data-labconf="B" data-conf="${esc(c)}" aria-pressed="${labCompareConfB.includes(c)}">${esc(c)}</button>`).join("")}</div><p class="labmuted">Si aucune confluence n'est cochée pour un groupe, le comparateur utilise la valeur du critère ci-dessus.</p></div><div class="labcompare"><div class="card"><h2>${esc(labelA||"Groupe A")}</h2><div class="mv">${ma.n} trades</div><div class="ms">Réussite : ${labPct(ma.win)}</div><div class="ms">Espérance : ${ma.exp==null?"—":fR(ma.exp)}</div><div class="ms">PF : ${labPF(ma.pf)}</div><div class="ms">Total : ${fR(ma.netR)}</div></div><div class="card"><h2>${esc(labelB||"Groupe B")}</h2><div class="mv">${mb.n} trades</div><div class="ms">Réussite : ${labPct(mb.win)}</div><div class="ms">Espérance : ${mb.exp==null?"—":fR(mb.exp)}</div><div class="ms">PF : ${labPF(mb.pf)}</div><div class="ms">Total : ${fR(mb.netR)}</div></div></div><div class="card"><h2>Écart d'espérance</h2><div class="mv ${cls((ma.exp??0)-(mb.exp??0))}">${ma.exp==null||mb.exp==null?"—":fR(ma.exp-mb.exp)}</div><div class="ms">A moins B. Un échantillon plus grand et des conditions comparables sont nécessaires pour interpréter l'écart.</div></div>`}
+function labConfigurations(ts){const keys=["asset","side","trend","tf","ctf","setup","stype","sess","bos","bosv","liq","choch","zone","zidm","etype","plan","emo","err"];let h=`<div class="sh2"><div><h2>Configurations</h2><div class="sub">Critères individuels et combinaisons observées</div></div></div>`;keys.forEach(k=>{const g=labGroups(ts,k);if(g.length>1)h+=labTable("Par "+LAB_FIELDS[k],g)});const combos=labComboGroups(ts);h+=labTable("Combinaisons de confluences SMC observées",combos.map(g=>({...g,m:g.m})));h+=`<p class="labmuted">Le moteur ne génère pas toutes les combinaisons théoriques : il regroupe les confluences réellement présentes dans les trades. Aucune limite fixe de confluences n'est imposée.</p>`;return h}
+function labCompare(ts){const values=labGroups(ts,labCompareField).map(x=>x.name).filter(x=>x!=="Non renseigné");if(!labCompareA&&values.length)labCompareA=values[0];if(!labCompareB&&values.length>1)labCompareB=values[1];const confs=["BOS","Liquidité","CHoCH","Order Block","FVG","IDM avant zone","Discount","Premium","Structure","Zone respectée","Confirmation"];const confHtml=(side,selected)=>`<div class="card"><h2>Confluences requises · Groupe ${side}</h2><div class="chips">${confs.map(c=>`<button type="button" data-labconf="${side}" data-conf="${esc(c)}" aria-pressed="${selected.includes(c)}">${esc(c)}</button>`).join("")}</div></div>`;const selected=(side)=>side==="A"?labCompareConfA:labCompareConfB;const matches=(t,arr)=>!arr.length||arr.every(c=>labConfluences(t).includes(c));const a=ts.filter(t=>(labCompareConfA.length?matches(t,labCompareConfA):labVal(t,labCompareField)===labCompareA)),b=ts.filter(t=>(labCompareConfB.length?matches(t,labCompareConfB):labVal(t,labCompareField)===labCompareB)),ma=labMetrics(a),mb=labMetrics(b);const opts=values.map(v=>`<option value="${esc(v)}"${v===labCompareA?" selected":""}>${esc(v)}</option>`).join("");const optsB=values.map(v=>`<option value="${esc(v)}"${v===labCompareB?" selected":""}>${esc(v)}</option>`).join("");const labelA=labCompareConfA.length?labCompareConfA.join(" + "):labCompareA,labelB=labCompareConfB.length?labCompareConfB.join(" + "):labCompareB;return `<div class="sh2"><div><h2>Comparateur</h2><div class="sub">Comparaison manuelle de deux configurations</div></div></div><div class="card"><h2>Comparaison par critère</h2><label>Critère<select id="labCompareField">${Object.entries(LAB_FIELDS).map(([k,v])=>`<option value="${k}"${k===labCompareField?" selected":""}>${v}</option>`).join("")}</select></label><div class="labcompare"><label>Groupe A<select id="labCompareA">${opts}</select></label><label>Groupe B<select id="labCompareB">${optsB}</select></label></div><p class="labmuted">Exemples : Londres contre New York, M15 contre H1, Buy contre Sell.</p></div><div class="card"><h2>Comparaison SMC personnalisée</h2><p class="labmuted">Coche les confluences que chaque groupe doit contenir. Les groupes peuvent contenir autant de confluences que nécessaire.</p><div class="labmuted">Groupe A</div><div class="chips" style="margin:7px 0 12px">${confs.map(c=>`<button type="button" data-labconf="A" data-conf="${esc(c)}" aria-pressed="${labCompareConfA.includes(c)}">${esc(c)}</button>`).join("")}</div><div class="labmuted">Groupe B</div><div class="chips" style="margin-top:7px">${confs.map(c=>`<button type="button" data-labconf="B" data-conf="${esc(c)}" aria-pressed="${labCompareConfB.includes(c)}">${esc(c)}</button>`).join("")}</div><p class="labmuted">Si aucune confluence n'est cochée pour un groupe, le comparateur utilise la valeur du critère ci-dessus.</p></div><div class="labcompare"><div class="card"><h2>${esc(labelA||"Groupe A")}</h2><div class="mv">${ma.n} trades</div><div class="ms">Réussite : ${labPct(ma.win)}</div><div class="ms">Espérance : ${ma.exp==null?"—":fR(ma.exp)}</div><div class="ms">PF : ${labPF(ma.pf)}</div><div class="ms">Total : ${fR(ma.netR)}</div></div><div class="card"><h2>${esc(labelB||"Groupe B")}</h2><div class="mv">${mb.n} trades</div><div class="ms">Réussite : ${labPct(mb.win)}</div><div class="ms">Espérance : ${mb.exp==null?"—":fR(mb.exp)}</div><div class="ms">PF : ${labPF(mb.pf)}</div><div class="ms">Total : ${fR(mb.netR)}</div></div></div><div class="card"><h2>Écart d'espérance</h2><div class="mv ${cls((ma.exp??0)-(mb.exp??0))}">${ma.exp==null||mb.exp==null?"—":fR(ma.exp-mb.exp)}</div><div class="ms">A moins B. Un échantillon plus grand et des conditions comparables sont nécessaires pour interpréter l'écart.</div></div>`}
 function labRankView(ts){const all=labRankings(ts),main=all.filter(x=>x.m.nR>=20),small=all.filter(x=>x.m.nR<20);const row=g=>`<div class="labrow"><span><b>${esc(g.name)}</b><div class="labmuted">${esc(g.type)} · ${g.m.nR} trades en R · espérance ${g.m.exp==null?"—":fR(g.m.exp)} · PF ${labPF(g.m.pf)}</div></span><span class="labscore">${labFmt(g.score,1)}</span></div>`;return `<div class="sh2"><div><h2>Classements</h2><div class="sub">Score équilibré modifiable · minimum 20 trades avec R exploitable</div></div></div><div class="card"><h2>Pondérations du score</h2><div class="labweights">${[["expectancy","Espérance R"],["pf","Profit Factor"],["dd","Drawdown"],["regularity","Régularité"],["sample","Échantillon"]].map(([k,l])=>`<label>${l} (%)<input type="number" min="0" max="100" step="1" data-labweight="${k}" value="${labWeights[k]}"></label>`).join("")}</div><p class="labmuted" id="labWeightTotal">Total : ${Object.values(labWeights).reduce((a,b)=>a+b,0)} % (doit être 100 %)</p><button class="labbtn" id="labWeightSave">Appliquer les pondérations</button></div><div class="card"><h2>Meilleures configurations</h2>${main.length?main.slice(0,30).map(row).join(""):`<div class="labempty">Aucune configuration n'a encore atteint 20 trades.</div>`}</div><div class="card"><h2>Configurations les moins performantes</h2>${main.length?[...main].sort((a,b)=>a.score-b.score).slice(0,20).map(row).join(""):`<div class="labempty">Aucun classement disponible.</div>`}</div><div class="card"><h2>Échantillons inférieurs à 20 trades</h2>${small.length?small.slice(0,40).map(row).join(""):`<div class="labempty">Aucune configuration supplémentaire à afficher.</div>`}</div><p class="labmuted">Le score combine espérance, Profit Factor, drawdown, dispersion des résultats et taille de l'échantillon. Il sert uniquement à classer les données observées, pas à prévoir la rentabilité.</p>`}
 function labSnapshot(ts){const m=labMetrics(ts);return{date:new Date().toISOString(),n:m.n,win:m.win,exp:m.exp,pf:m.pf===Infinity?"Infinity":m.pf,netR:m.netR,dd:m.dd,rank:labRankings(ts).slice(0,10).map(x=>({name:x.name,type:x.type,n:x.m.n,score:x.score,exp:x.m.exp,pf:x.m.pf===Infinity?"Infinity":x.m.pf}))}}
 function labSave(kind){const name=prompt("Nom de cette analyse :",kind==="dynamic"?"Analyse dynamique":"Instantané");if(!name||!name.trim())return;const ts=labBaseTrades(),item={id:Date.now(),name:name.trim(),kind,filters:{period:labPeriod,from:labFrom,to:labTo,field:labField,value:labValue,criteria:{...labFilterValues},account:acc},created:new Date().toISOString()};if(kind==="frozen")item.snapshot=labSnapshot(ts);labSaved.unshift(item);try{kvs.setItem("tjLabSaved",JSON.stringify(labSaved));toast("Analyse sauvegardée.");render()}catch(e){toast("Mémoire locale insuffisante pour sauvegarder cette analyse.")}}
@@ -767,7 +874,7 @@ function autoInsightsCard(ts){
   const MIN=5,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const stat=g=>{const r=g.map(rOf).filter(x=>x!=null);return{n:g.length,avg:avg(r),sum:r.reduce((x,y)=>x+y,0),win:g.length?Math.round(g.filter(t=>t.res>0).length/g.length*100):0}};
   const strong=[],weak=[],info=[],bars=[];
-  [["sess","Session"],["stype","Type de setup"],["etype","Type d’entrée"],["bos","BOS"],["zone","Zone"],["idm","IDM"],["ctf","Confirmation"],["trend","Tendance"],["tf","Unité de temps"],["emo","État émotionnel"],["side","Direction"],["asset","Actif"]].forEach(([k,lab])=>{
+  [["sess","Session"],["stype","Type de setup"],["etype","Type d’entrée"],["bos","BOS"],["bosv","Variante du BOS"],["zone","Zone"],["zidm","IDM pris avant la zone"],["ctf","Confirmation"],["trend","Tendance"],["tf","Unité de temps"],["emo","État émotionnel"],["side","Direction"],["asset","Actif"]].forEach(([k,lab])=>{
     const m=new Map();ts.forEach(t=>{const v=String(t[k]||"").trim();if(v)m.set(v,[...(m.get(v)||[]),t])});
     const gs=[...m.entries()].map(([name,g])=>({name,...stat(g)})).filter(x=>x.n>=MIN&&x.avg!==null).sort((a,b)=>b.avg-a.avg);
     if(gs.length<2)return;
@@ -806,7 +913,7 @@ function analyseView(){
   if(!ts.length)return head+`<div class="empty">Aucun trade clôturé pour l’instant.<br>Ajoute tes résultats pour lancer l’analyse automatique.</div>`;
   return head+statsHero(stats(ts))+autoInsightsCard(ts);
 }
-function labExport(){const ts=labBaseTrades(),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const headers=["Date","Compte","Type de compte","Actif","Direction","Tendance","Timeframe","Type setup","Session","BOS","Zone","Confluences setup","IDM","Liquidité","CHoCH","Type entrée","Risque","Résultat","R","Plan","Émotion","Erreur","Checklist"];const rows=ts.map(t=>[t.date,an(t.acc),((accounts.find(a=>a.id===t.acc)||{}).type||"Personnel"),t.asset,t.side,t.trend,t.tf,t.stype,t.sess,t.bos,t.zone,(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).join(" + "),t.idm,t.liq,t.choch,t.etype,t.risk,t.res,rOf(t),t.plan?"Oui":"Non",t.emo,t.err,(t.conf||[]).join(" + ")]);const blob=new Blob(["\uFEFF"+[headers,...rows].map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="laboratoire-analyse.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function labExport(){const ts=labBaseTrades(),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const headers=["Date","Compte","Type de compte","Actif","Direction","Tendance","Timeframe","Type setup","Session","BOS","Zone","IDM avant zone","Confluences setup","Liquidité","CHoCH","Type entrée","Variante BOS","Risque","Résultat","R","Plan","Émotion","Erreur","Checklist"];const rows=ts.map(t=>[t.date,an(t.acc),((accounts.find(a=>a.id===t.acc)||{}).type||"Personnel"),t.asset,t.side,t.trend,t.tf,t.stype,t.sess,t.bos,t.zone,t.zidm,(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).join(" + "),t.liq,t.choch,t.etype,t.bosv,t.risk,t.res,rOf(t),t.plan?"Oui":"Non",t.emo,t.err,(t.conf||[]).join(" + ")]);const blob=new Blob(["\uFEFF"+[headers,...rows].map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="laboratoire-analyse.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function labHandleClick(b){if(b.dataset.labconf){const arr=b.dataset.labconf==="A"?labCompareConfA:labCompareConfB;const c=b.dataset.conf;const i=arr.indexOf(c);if(i>=0)arr.splice(i,1);else arr.push(c);render();return true}if(b.dataset.labtab){labTab=b.dataset.labtab;render();return true}if(b.id==="labExport"){labExport();return true}if(b.id==="labPrint"){window.print();return true}if(b.id==="labSaveDynamic"){labSave("dynamic");return true}if(b.id==="labSaveFrozen"){labSave("frozen");return true}if(b.id==="labClearFilters"){labField="";labValue="";labFilterValues={};render();return true}if(b.id==="labWeightSave"){const vals={};document.querySelectorAll("[data-labweight]").forEach(i=>vals[i.dataset.labweight]=Number(i.value));if(Object.values(vals).some(v=>!Number.isFinite(v)||v<0)||Object.values(vals).reduce((a,b)=>a+b,0)!==100){toast("Les pondérations doivent totaliser exactement 100 %.");return true}labWeights=vals;try{kvs.setItem("tjLabWeights",JSON.stringify(labWeights))}catch(e){}render();toast("Pondérations appliquées.");return true}if(b.dataset.labdel){labSaved=labSaved.filter(x=>String(x.id)!==b.dataset.labdel);kvs.setItem("tjLabSaved",JSON.stringify(labSaved));render();return true}if(b.dataset.labload){const x=labSaved.find(x=>String(x.id)===b.dataset.labload);if(!x)return true;if(x.kind==="dynamic"){labPeriod=x.filters.period;labFrom=x.filters.from||"";labTo=x.filters.to||"";labField=x.filters.field||"";labValue=x.filters.value||"";labFilterValues={...(x.filters.criteria||{})};if(x.filters.account==="all")acc="all";else if(x.filters.account&&accounts.some(a=>a.id===x.filters.account))acc=x.filters.account;labTab="overview";render()}else{const d=document.getElementById("labSavedDetail");if(d){const z=x.snapshot||{};d.innerHTML=`<div class="card"><h2>Instantané : ${esc(x.name)}</h2><div class="labmuted">Enregistré le ${new Date(x.created).toLocaleString("fr-FR")} · ${z.n||0} trades</div><div class="cards">${labCard("Réussite",labPct(z.win))}${labCard("Espérance",z.exp==null?"—":fR(z.exp))}${labCard("Profit factor",z.pf==="Infinity"?"∞":labPF(z.pf))}${labCard("Total R",fR(z.netR))}</div>${(z.rank||[]).map(g=>`<div class="labrow"><span>${esc(g.name)}<div class="labmuted">${esc(g.type)} · ${g.n} trades</div></span><b class="labscore">${labFmt(g.score,1)}/100</b></div>`).join("")}</div>`}}return true}return false}
 function reviewCard(){
   const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join(""),q=["Ai-je identifié le time frame directeur ?","La structure était-elle claire ?","Le BOS était-il confirmé avant le setup ?","Ai-je attendu la prise de liquidité ?","Mon entrée était-elle dans ma zone d’action ?","Ai-je évité les entrées par impatience ?","Quelle erreur dois-je éliminer cette semaine ?"];
@@ -815,8 +922,8 @@ function reviewCard(){
 function openDetail(t){
   if(!t)return;cur=t;
   const general=[["Compte",an(t.acc)],["Date",day(t.date)],["Actif",t.asset],["Direction",t.side],["Structure du marché",t.trend],["Timeframe principal",t.tf],["Session",t.sess]];
-  const setup=[["Setup enregistré",t.setup],["Type de setup",t.stype],["Zone d’action",t.zone],["Confluences du setup",(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).join(", ")]];
-  const confirmation=[["Confirmation d’entrée",t.etype],["Timeframe de confirmation",t.ctf],["Break of Structure (BOS)",t.bos],["Prise de liquidité",t.liq],["CHoCH",t.choch],["IDM",t.idm]];
+  const setup=[["Setup enregistré",t.setup],["Type de setup",t.stype],["Zone d’action",t.zone],["IDM pris avant la zone",t.zidm],["Confluences du setup",(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).join(", ")]];
+  const confirmation=[["Confirmation d’entrée",t.etype],["Timeframe de confirmation",t.ctf],["Break of Structure (BOS)",t.bos],["Prise de liquidité",t.liq],["CHoCH",t.choch],["Variante du BOS",t.bosv]];
   const management=[["Risque",t.risk!=null?fE(t.risk).replace("+",""):""],["Résultat",fE(t.res)],["Résultat en R",rOf(t)!=null?fR(rOf(t)):""],["Émotion",t.emo],["Erreur",t.err],["Plan respecté",t.plan?"Oui":"Non"]];
   const rows=a=>a.filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=="").map(x=>`<span>${x[0]}</span><b>${esc(x[1])}</b>`).join("");
   const r=rOf(t),sh=(t.shots||[]).map((u,i)=>`<img src="${esc(u)}" data-i="${i}" alt="Capture ${i+1}" loading="lazy">`).join(""),cf=t.conf||[];
@@ -840,7 +947,7 @@ function calcPv(){
   $("#pv").innerHTML=e==null?"Choisis l’issue du trade, puis saisis le montant.":`Résultat : <b class="${cls(e)}">${fE(e)}${k>0?" ("+fR(e/k)+")":""}</b>`;
   return e;
 }
-const ASSETS={"Forex":["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY"],"Matières premières":["XAU/USD (Or)","XAG/USD (Argent)","Pétrole WTI","Pétrole Brent","Gaz naturel"]};
+const ASSETS={"Matières premières":["XAU/USD (Or)","XAG/USD (Argent)","Pétrole WTI","Pétrole Brent","Gaz naturel"],"Forex":["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY"]};
 function buildAssets(v){
   const all=Object.values(ASSETS).flat(),ex=v&&!all.includes(v)?`<optgroup label="Autre"><option>${esc(v)}</option></optgroup>`:"";
   $("#f-asset").innerHTML=`<option value="">Choisir un actif</option>`+Object.entries(ASSETS).map(([g,l])=>`<optgroup label="${g}">${l.map(a=>`<option>${esc(a)}</option>`).join("")}</optgroup>`).join("")+ex;
@@ -876,9 +983,9 @@ function openSheet(t){
   $("#f-acc").innerHTML=accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");$("#f-acc").value=t?.acc||(acc!=="all"?acc:last?.acc||accounts[0].id);
   $("#f-date").value=t?t.date:today();buildAssets(t?t.asset:"");$("#f-det").value=t?.det||"";
   $("#f-risk").value=t?t.risk??"":(last?.risk??"");$("#f-res").value=t&&t.res?Math.abs(t.res):"";$("#f-note").value=t?.note||"";
-  form={side:t?.side||"Long",trend:t?.trend||"",tf:t?.tf||"",confluences:(Array.isArray(t?.confluences)?t.confluences:[t?.confluences].filter(Boolean)).slice(0,1),conf:[...(t?.conf||[])],shots:[...(t?.shots||[])],out:t?(t.res>0?"g":t.res<0?"p":"n"):"g",plan:t?t.plan:true,emo:t?.emo||""};
+  form={side:t?.side||"Buy",trend:t?.trend||"",tf:t?.tf||"",confluences:(Array.isArray(t?.confluences)?t.confluences:[t?.confluences].filter(Boolean)).slice(0,1),conf:[...(t?.conf||[])],shots:[...(t?.shots||[])],out:t?(t.res>0?"g":t.res<0?"p":"n"):"g",plan:t?t.plan:true,emo:t?.emo||""};
   K.forEach(k=>form[k]=t?.[k]||"");if(form.etype==="Confirmée")form.etype="Confirmé";
-  chips("g-conf",CONF);sel("g-confluences",["Order Block","FVG","Breaker Block","Golden Zone","Aucune"],"Choisir une confluence");$("#g-confluences").value=form.confluences[0]||"";Object.entries({...LISTS,tf:TFS,emo:EMO}).forEach(([k,l])=>sel("g-"+k,l));press();updateEntryFields();renderShots();
+  chips("g-conf",CONF);sel("g-confluences",["Order Block","FVG","Breaker Block","Golden Zone","Aucune"],"Choisir une confluence");$("#g-confluences").value=form.confluences[0]||"";Object.entries({...LISTS,tf:TFS,emo:EMO}).forEach(([k,l])=>sel("g-"+k,l));if(form.bos==="Oui"){const o=document.createElement("option");o.textContent="Oui";$("#g-bos").insertBefore(o,$("#g-bos").children[2])}press();bosvToggle();updateEntryFields();renderShots();
   const u=k=>[...new Set(trades.map(x=>x[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join("");
   $("#dl-s").innerHTML=u("setup");
   $("#del").hidden=!t;calcPv();$("#sh").hidden=false;
@@ -979,7 +1086,7 @@ async function restoreBackupFile(file){
 }
 function exportCsv(){
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const h=["Compte","Type de compte","Date","Actif","Sens","Tendance","Time frame","Confluences setup","Checklist","Détails","Risque $","Résultat $","Résultat R","Plan respecté","Émotion","Notes","Captures","Session","Type de setup","BOS","Zone","IDM","Type d’entrée","TF confirmation","Liquidité","CHoCH","Erreur"];
+  const h=["Compte","Type de compte","Date","Actif","Sens","Tendance","Time frame","Confluences setup","Checklist","Détails","Risque $","Résultat $","Résultat R","Plan respecté","Émotion","Notes","Captures","Session","Type de setup","BOS","Variante du BOS","Zone","IDM avant zone","Type d’entrée","TF confirmation","Liquidité","CHoCH","Erreur"];
   const rows=[...trades].sort(cmp).map(t=>[an(t.acc),(accounts.find(a=>a.id===t.acc)||{}).type||"Personnel",t.date,t.asset,t.side,t.trend,t.tf,(Array.isArray(t.confluences)?t.confluences:[t.confluences].filter(Boolean)).join(" + "),(t.conf||[]).join(" + "),t.det,t.risk,t.res,rOf(t)==null?"":rOf(t).toFixed(2),t.plan?"Oui":"Non",t.emo,t.note,(t.shots||[]).length,...K.map(k=>t[k])].map(q).join(";"));
   const txt=[h.map(q).join(";"),...rows].join("\n");
   if(dl)return dl.save({filename:"journal-trading.csv",data:"\uFEFF"+txt}).catch(e=>{if(e&&e.code!=="declined")showCopy(txt)});
@@ -1007,7 +1114,7 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-month-back")){journalMonthOpen=false;journalDayOpen=false;render();scrollTo(0,0);return}
   if(b.hasAttribute("data-day-back")){journalDayOpen=false;render();scrollTo(0,0);return}
   if(b.dataset.date){selectedJournalDate=b.dataset.date;journalDayOpen=true;render();scrollTo(0,0);return}
-  if(b.dataset.t){tab=b.dataset.t;render();scrollTo(0,0)}
+  if(b.dataset.t){tab=b.dataset.t;if(tab!=="p")pvOk=false;render();scrollTo(0,0)}
   else if(b.dataset.cv){sm=b.dataset.cv;render()}
   else if(b.id==="add"||b.id==="add2"){if(ready)openSheet();else toast("Chargement en cours…")}
   else if(b.classList.contains("row"))openDetail(trades.find(t=>t.id==b.dataset.id));
@@ -1021,6 +1128,9 @@ document.addEventListener("click",e=>{
   else if(b.id==="x")closeSheet();
   else if(b.id==="sv")saveTrade();
   else if(b.id==="gdConnect"){gdConnectClick()}
+  else if(b.id==="pvGo"){pvTry()}
+  else if(b.id==="pvSet"){pvSave()}
+  else if(b.id==="pvOff"){pvRemove()}
   else if(b.id==="gdSyncNow"){gdSync(true)}
   else if(b.id==="gdVersions"){gdListVersions()}
   else if(b.dataset.gdrest){gdRestoreVersion(b.dataset.gdrest)}
@@ -1209,7 +1319,7 @@ async function gdPersist(ask){
 function gdCard(){
   setTimeout(()=>gdPersist(false),0);
   const on=gdOn();
-  const fld=(id,lab,ph,val)=>`<label style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px" for="${id}">${lab}</label><input id="${id}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" value="${esc(val)}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;margin-bottom:12px">`;
+  const fld=(id,lab,ph,val)=>`<label style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px" for="${id}">${lab}</label><input id="${id}" type="${id==="gdCode"?"password":"text"}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" value="${esc(val)}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;margin-bottom:12px">`;
   const inp=(GD_URL?"":fld("gdUrl","URL du script (se termine par /exec)","https://script.google.com/macros/s/…/exec",gdUrl()))+(GD_CODE?"":fld("gdCode","Code secret (identique à celui du script)","ton-code-secret",gdCode()));
   const sp='<div style="height:8px"></div>';
   const btns=on?`<button class="lnk" id="gdSyncNow">${ic("dl")}Synchroniser maintenant</button>${sp}<button class="lnk" id="gdVersions">${ic("dl")}Voir les versions datées (${GD_KEEP} jours)</button>`+(gdVers?gdVers.map(f=>`${sp}<button class="lnk" data-gdrest="${esc(f.id)}">${ic("dl")}Restaurer le ${esc(f.name.replace(/^sauvegarde-|\.json$/g,""))}</button>`).join(""):"")+`${sp}<button class="lnk" id="gdDisc">${ic("dl")}Déconnecter Google Drive</button>`:`<button class="lnk" id="gdConnect">${ic("dl")}Connecter Google Drive</button>`;
