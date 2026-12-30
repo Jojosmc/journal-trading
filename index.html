@@ -489,7 +489,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const num=v=>{const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:null};
 const sg=n=>n>0?"+":n<0?"−":"";
 const fR=n=>n==null?"–":sg(n)+Math.abs(n).toFixed(2).replace(".",",")+" R";
-const fE=n=>{if(n==null)return"–";const a=Math.round(Math.abs(n)*100)/100;return sg(n)+a.toLocaleString("fr-FR",{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2})+" $"};
+const fE=n=>{if(n==null)return"–";const a=Math.round(Math.abs(n)*100)/100;return sg(n)+a.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" $"};
 const cls=n=>n>0?"pos":n<0?"neg":"zero";
 const rOf=t=>t.risk>0&&t.res!=null?t.res/t.risk:null;
 const cmp=(a,b)=>a.date>b.date?1:a.date<b.date?-1:a.id-b.id;
@@ -501,7 +501,7 @@ const an=id=>(accounts.find(a=>a.id===id)||{}).name||"";
 const nAll=()=>trades.length;
 const capOf=()=>acc==="all"?(accounts.length&&accounts.every(a=>a.capital>0)?accounts.reduce((q,a)=>q+a.capital,0):0):((accounts.find(a=>a.id===acc)||{}).capital||0);
 function maxDD(ts){let c=0,pk=0,dd=0;[...ts].sort(cmp).forEach(t=>{c+=t.res||0;pk=Math.max(pk,c);dd=Math.max(dd,pk-c)});return dd}
-function balBox(s){const cap=capOf();return cap>0?`<div class="sum" style="grid-template-columns:1fr 1fr"><div><small>Solde</small><b>${Math.round(cap+s.eur).toLocaleString("fr-FR")} $</b></div><div><small>Performance</small><b class="${cls(s.eur)}">${sg(s.eur)}${Math.abs(s.eur/cap*100).toFixed(1).replace(".",",")} %</b></div></div>`:""}
+function balBox(s){const cap=capOf();return cap>0?`<div class="sum" style="grid-template-columns:1fr 1fr"><div><small>Solde</small><b>${(cap+s.eur).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} $</b></div><div><small>Performance</small><b class="${cls(s.eur)}">${sg(s.eur)}${Math.abs(s.eur/cap*100).toFixed(1).replace(".",",")} %</b></div></div>`:""}
 function fillAcc(){
   const e=$("#accSel");if(acc!=="all"&&!accounts.some(a=>a.id===acc))acc="all";
   e.innerHTML=`<option value="all">Tous les comptes</option>`+accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");e.value=acc;
@@ -784,7 +784,7 @@ function bilanView(){
 }
 function comptesView(){
   return `<div class="sh2"><div><h2>Mes comptes</h2><div class="sub">Capital · Solde · Performance</div></div></div>`+accounts.map(a=>{
-    const ts=trades.filter(t=>t.acc===a.id),s=stats(ts),cap=a.capital||0,m=v=>Math.round(v).toLocaleString("fr-FR")+" $";
+    const ts=trades.filter(t=>t.acc===a.id),s=stats(ts),cap=a.capital||0,m=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" $";
     return `<div class="card"><h2>${esc(a.name)}</h2><div class="kg"><div class="k"><small>Capital de départ</small><b>${cap?m(cap):"–"}</b></div><div class="k"><small>Solde</small><b>${cap?m(cap+s.eur):"–"}</b></div><div class="k"><small>Résultat</small><b class="${cls(s.eur)}">${fE(s.eur)}</b></div><div class="k"><small>Trades · réussite</small><b>${s.n} · ${pcx(s.win)}</b></div></div></div>`}).join("")+`<button class="lnk" id="accm" type="button">${ic("sliders")}Gérer les comptes</button>`;
 }
 function paramView(){
