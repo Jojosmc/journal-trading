@@ -310,6 +310,7 @@ main{max-width:760px}
         <label>Date<input id="f-date" type="date"></label>
         <label>Actif<select id="f-asset"></select></label>
       </div>
+      <input id="f-asset-other" type="text" placeholder="Écris l’actif (ex. V75, Boom 1000)" autocomplete="off" hidden style="width:100%;box-sizing:border-box;margin-top:8px">
       <div class="lb">Sens</div>
       <div class="seg" id="g-side"><button type="button" data-v="Buy"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Buy</button><button type="button" data-v="Sell"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Sell</button></div>
     </section>
@@ -627,6 +628,10 @@ function bosvToggle(){const w=$("#bosvWrap");if(w)w.hidden=form.bos!=="Oui avec 
 document.addEventListener("change",e=>{
   if(!e.target||e.target.id!=="g-bos")return;
   setTimeout(()=>{if(form.bos!=="Oui avec IDM pris avant"){form.bosv="";const s=$("#g-bosv");if(s)s.value=""}bosvToggle()},0);
+});
+document.addEventListener("change",e=>{
+  if(!e.target||e.target.id!=="f-asset")return;
+  const o=$("#f-asset-other");o.hidden=e.target.value!=="__autre";if(!o.hidden)o.focus();
 });
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),3200)}
 
@@ -947,11 +952,13 @@ function calcPv(){
   $("#pv").innerHTML=e==null?"Choisis l’issue du trade, puis saisis le montant.":`Résultat : <b class="${cls(e)}">${fE(e)}${k>0?" ("+fR(e/k)+")":""}</b>`;
   return e;
 }
-const ASSETS={"Matières premières":["XAU/USD (Or)","XAG/USD (Argent)","Pétrole WTI","Pétrole Brent","Gaz naturel"],"Forex":["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY"]};
+const ASSETS={"Matières premières":["XAU/USD (Or)","XAG/USD (Argent)"],"Weltrade · FX Vol":["FX Vol 20","FX Vol 40","FX Vol 60","FX Vol 80","FX Vol 99"],"Deriv · Volatility":["Volatility 10 Index","Volatility 25 Index","Volatility 50 Index","Volatility 75 Index","Volatility 100 Index"],"Forex":["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY"]};
 function buildAssets(v){
-  const all=Object.values(ASSETS).flat(),ex=v&&!all.includes(v)?`<optgroup label="Autre"><option>${esc(v)}</option></optgroup>`:"";
-  $("#f-asset").innerHTML=`<option value="">Choisir un actif</option>`+Object.entries(ASSETS).map(([g,l])=>`<optgroup label="${g}">${l.map(a=>`<option>${esc(a)}</option>`).join("")}</optgroup>`).join("")+ex;
+  const all=Object.values(ASSETS).flat(),cu=[...new Set([...trades.map(t=>t.asset),v].filter(a=>a&&!all.includes(a)))].sort(),
+  ex=cu.length?`<optgroup label="Mes autres actifs">${cu.map(a=>`<option>${esc(a)}</option>`).join("")}</optgroup>`:"";
+  $("#f-asset").innerHTML=`<option value="">Choisir un actif</option>`+Object.entries(ASSETS).map(([g,l])=>`<optgroup label="${g}">${l.map(a=>`<option>${esc(a)}</option>`).join("")}</optgroup>`).join("")+ex+`<option value="__autre">Autre… (écrire l’actif)</option>`;
   $("#f-asset").value=v||"";
+  const o=$("#f-asset-other");if(o){o.value="";o.hidden=true}
 }
 const sel=(id,l)=>{$("#"+id).innerHTML=`<option value="">Choisir…</option>`+l.map(v=>`<option>${esc(v)}</option>`).join("")};
 const chips=(id,l)=>{$("#"+id).innerHTML=l.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join("")};
@@ -992,7 +999,7 @@ function openSheet(t){
 }
 const closeSheet=()=>{$("#sh").hidden=true};
 function saveTrade(){
-  const asset=$("#f-asset").value,risk=num($("#f-risk").value),eu=calcPv();
+  let asset=$("#f-asset").value;if(asset==="__autre")asset=$("#f-asset-other").value.trim();const risk=num($("#f-risk").value),eu=calcPv();
   if(!asset){toast("Choisis l’actif.");$("#f-asset").focus();return}
   if(eu==null){toast("Indique le montant du résultat.");$("#f-res").focus();return}
   const t={id:cur?cur.id:Date.now(),acc:$("#f-acc").value,date:$("#f-date").value||today(),asset,side:form.side,trend:form.trend,tf:form.tf,setup:cur?.setup||"",confluences:form.confluences.slice(0,1),
